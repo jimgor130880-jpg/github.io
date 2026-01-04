@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡通号码抽奖机 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Comic Sans MS", "幼圆", "微软雅黑", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* 标题样式 */
+        .title {
+            font-size: 2.5rem;
+            color: #ff6b8b;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 2s infinite alternate;
+        }
+
+        /* 抽奖容器 */
+        .lottery-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(255, 107, 139, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 5px dashed #ffb6c1;
+        }
+
+        /* 号码显示区域 */
+        .number-display {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.1),
+                        0 8px 16px rgba(132, 250, 176, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 号码数字样式 */
+        .lottery-number {
+            font-size: 6rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            transition: all 0.1s ease;
+        }
+
+        /* 已抽号码展示区 */
+        .drawn-numbers {
+            margin-top: 20px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .drawn-title {
+            font-size: 1.2rem;
+            color: #ff6b8b;
+            margin-bottom: 10px;
+        }
+
+        .numbers-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .drawn-item {
+            background: #ffd6e0;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #ff477e;
+            font-weight: bold;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 按钮样式 */
+        .lottery-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            color: white;
+            background: linear-gradient(135deg, #ff6b8b 0%, #ff477e 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 126, 0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .lottery-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 71, 126, 0.4);
+        }
+
+        .lottery-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 重置按钮 */
+        .reset-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            color: #ff6b8b;
+            background: white;
+            border: 2px solid #ffb6c1;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .reset-btn:hover {
+            background: #ffd6e0;
+            color: #ff477e;
+        }
+
+        /* 动画效果 */
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 500px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            .number-display {
+                width: 200px;
+                height: 200px;
+            }
+            .lottery-number {
+                font-size: 4rem;
+            }
+            .lottery-btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">🎀 1-32 卡通号码抽奖 🎀</h1>
+    <div class="lottery-container">
+        <!-- 号码显示圆 -->
+        <div class="number-display">
+            <span class="lottery-number" id="currentNumber">?</span>
+        </div>
+
+        <!-- 抽奖按钮 -->
+        <button class="lottery-btn" id="lotteryBtn">开始抽奖 🎉</button>
+
+        <!-- 重置按钮 -->
+        <button class="reset-btn" id="resetBtn">重置所有号码 🔄</button>
+
+        <!-- 已抽号码展示 -->
+        <div class="drawn-numbers">
+            <h3 class="drawn-title">已抽取的号码：</h3>
+            <div class="numbers-list" id="drawnNumbersList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const lotteryBtn = document.getElementById('lotteryBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const currentNumber = document.getElementById('currentNumber');
+        const drawnNumbersList = document.getElementById('drawnNumbersList');
+
+        // 初始化号码池（1-32）
+        let numberPool = [];
+        // 已抽取的号码数组
+        let drawnNumbers = [];
+
+        // 初始化号码池
+        function initNumberPool() {
+            numberPool = [];
+            for (let i = 1; i <= 32; i++) {
+                numberPool.push(i);
+            }
+        }
+
+        // 渲染已抽取的号码
+        function renderDrawnNumbers() {
+            drawnNumbersList.innerHTML = '';
+            drawnNumbers.forEach(num => {
+                const item = document.createElement('div');
+                item.className = 'drawn-item';
+                item.textContent = num;
+                drawnNumbersList.appendChild(item);
+            });
+        }
+
+        // 抽奖动画
+        async function lotteryAnimation() {
+            lotteryBtn.disabled = true;
+            const duration = 1000; // 动画时长1秒
+            const interval = 50; // 数字切换间隔
+            const times = duration / interval;
+
+            // 快速切换随机数字，形成动画效果
+            for (let i = 0; i < times; i++) {
+                await new Promise(resolve => setTimeout(() => {
+                    // 从剩余号码中随机选一个显示（动画效果）
+                    const randomIndex = Math.floor(Math.random() * numberPool.length);
+                    currentNumber.textContent = numberPool[randomIndex];
+                    resolve();
+                }, interval));
+            }
+
+            // 抽取最终号码
+            const randomIndex = Math.floor(Math.random() * numberPool.length);
+            const selectedNum = numberPool[randomIndex];
+            currentNumber.textContent = selectedNum;
+
+            // 更新号码池和已抽号码
+            numberPool.splice(randomIndex, 1);
+            drawnNumbers.push(selectedNum);
+            // 排序已抽号码，方便查看
+            drawnNumbers.sort((a, b) => a - b);
+            // 重新渲染已抽号码
+            renderDrawnNumbers();
+
+            lotteryBtn.disabled = false;
+
+            // 如果号码池为空，禁用抽奖按钮
+            if (numberPool.length === 0) {
+                lotteryBtn.disabled = true;
+                lotteryBtn.textContent = '所有号码已抽完 🎊';
+            }
+        }
+
+        // 重置功能
+        function resetLottery() {
+            initNumberPool();
+            drawnNumbers = [];
+            currentNumber.textContent = '?';
+            renderDrawnNumbers();
+            lotteryBtn.disabled = false;
+            lotteryBtn.textContent = '开始抽奖 🎉';
+        }
+
+        // 绑定事件
+        lotteryBtn.addEventListener('click', lotteryAnimation);
+        resetBtn.addEventListener('click', resetLottery);
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initNumberPool();
+            renderDrawnNumbers();
+        };
+    </script>
+</body>
+</html>
